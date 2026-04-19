@@ -1,286 +1,292 @@
-# SnipTool
+<div align="center">
 
-> Professional screen capture, annotation, and media management for Windows 10/11  
-> Built with Python · PySide6 · SQLite · FFmpeg · Tesseract OCR
+# ✂️ SnipTool
+### Professional Screen Capture · Annotated Recording · AI Meeting Notes
 
----
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![PySide6](https://img.shields.io/badge/PySide6-Qt6-41CD52?style=flat-square&logo=qt&logoColor=white)](https://doc.qt.io/qtforpython/)
+[![Whisper.cpp](https://img.shields.io/badge/Whisper.cpp-Offline_STT-FF6B35?style=flat-square)](https://github.com/ggerganov/whisper.cpp)
+[![OpenAI](https://img.shields.io/badge/GPT--4o--mini-AI_Notes-412991?style=flat-square&logo=openai&logoColor=white)](https://openai.com)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-Video_Processing-007808?style=flat-square&logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
+[![Platform](https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white)](https://microsoft.com/windows)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-## Table of Contents
+**Capture your screen. Annotate live. Let AI take your meeting notes.**  
+A lightweight Windows desktop app that combines snipping, live-annotated recording, OCR extraction, and offline + AI-powered transcription — all in one dark-themed tool.
 
-- [Overview](#overview)
-- [Features](#features)
-- [Screenshots / Workflow](#screenshots--workflow)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Building a Standalone Executable](#building-a-standalone-executable)
-- [Global Hotkeys](#global-hotkeys)
-- [Annotated Recording Workflow](#annotated-recording-workflow)
-- [Project Structure](#project-structure)
-- [Configuration & Storage](#configuration--storage)
-- [Dependencies](#dependencies)
-- [Notes & Limitations](#notes--limitations)
-- [License](#license)
-- [Acknowledgements](#acknowledgements)
+[📂 GitHub](https://github.com/zeeshanibrarali/SnipTool) · [🌐 Portfolio](https://zinov.pythonanywhere.com)
+
+</div>
 
 ---
 
-## Overview
+## 🎯 What Is SnipTool?
 
-SnipTool is a desktop productivity application designed for dental and medical client-side environments. It provides instant screen capture, region selection, window snipping, live-annotated screen recording, and built-in OCR text extraction — all managed in a local SQLite media library with a dark-themed Qt interface.
+SnipTool is a Windows screen productivity tool built with PySide6. It replaces the need for Snipping Tool, OBS, Loom, and a note-taking app — all at once.
 
-All captures are saved automatically. No cloud account or internet connection is required.
+- **Snap** a region or fullscreen, annotate it, and copy or save in one step
+- **Record** your screen with a live floating annotation layer (draw, highlight, add text while recording)
+- **Extract** text from any screen region via OCR, or use Smart Extract to pull both images and text from complex screenshots
+- **Transcribe** your recordings offline with Whisper.cpp, then let GPT-4o-mini generate structured meeting notes automatically
+- **Sync** captures to AWS S3 with a single toggle
 
----
-
-## Features
-
-### Capture
-
-| Mode | Description |
-|------|-------------|
-| **Region Capture** | Click-and-drag rubber-band selector with live size readout |
-| **Fullscreen Capture** | Instant screenshot of the primary monitor |
-| **Window Snip** | Hover to highlight any open window, then click to capture |
-
-### Annotated Screen Recording
-
-- Record the full screen or a selected region.
-- Draw live annotations (pen, highlighter, shapes, text, arrows) on top of the recording in real time.
-- Simultaneously capture microphone audio and/or system audio.
-- After stopping, choose your output format from a popup dialog:
-  - **Video only** — silent MP4
-  - **Mic only** — WAV audio from microphone
-  - **Video + Mic** — MP4 muxed with microphone audio
-  - **All formats** — video, mic audio, and system audio saved separately
-
-### Annotation Overlay (Live Drawing)
-
-- ✏️ Pen, highlighter, and eraser
-- 🔲 Rectangle, ellipse, and arrow shapes
-- 🔤 Text tool with adjustable font size
-- ↩️ Undo last stroke / Clear all
-- 🎤 Microphone toggle · 🔊 System audio toggle
-- 🖱️ Interact mode — click through the overlay to interact with underlying windows
-- 👁️ Hideable toolbar with a restore button (excluded from the screen capture)
-
-### Text Extraction (OCR)
-
-- **Text Extract** — Draw a region over any on-screen content to extract text.
-- **Smart Extract** — Automatically detects image regions and runs OCR on each.
-
-### Media Library
-
-- Separate stores for **Images**, **Videos**, and **Audio**.
-- Built-in image preview, video playback, and audio playback.
-- Per-entry actions: Copy to clipboard · Save As · Open folder · Delete.
-
-### System Integration
-
-- **System Tray** — Minimize to tray; right-click for quick access to all capture and recording actions.
-- **Global Hotkeys** — Trigger any capture or recording while the app is minimised (see [Global Hotkeys](#global-hotkeys)).
-- **Upload from Disk** — Import existing image, video, or audio files into the media library.
+Everything is stored locally in `~/.sniptool/captures/` with a JSON index — no cloud dependency required.
 
 ---
 
-## Screenshots / Workflow
+## ✨ Features
+
+### 📷 Screen Capture
+- Fullscreen or region capture with a single hotkey
+- Live annotation editor — pen, highlighter, eraser, shapes (rect, ellipse, arrow), text overlay
+- Save annotated PNG or copy to clipboard instantly
+
+### 🎬 Annotated Screen Recording
+- Full-screen or selected-region recording at 15 FPS
+- **Live floating toolbar** while recording — draw annotations directly onto the video as it records
+- Mic audio recording with real-time level indicator
+- System audio loopback capture (WASAPI)
+- Choose output format on stop: Video only · Video + Mic · Mic only · All formats
+- Thumbnail preview with play/seek controls in the main window
+
+### 🔍 Text & Smart Extraction (OCR)
+- **Text Extract** — select any region, pull all text via Tesseract OCR
+- **Smart Extract** — automatically detects main image regions in a screenshot and associates nearby text with each image; exports structured JSON + image files
+
+### 🤖 AI Meeting Notes (Whisper + GPT)
+- **Offline transcription** via Whisper.cpp — no internet needed for speech-to-text
+- Supports **mixed Urdu/English** audio with the multilingual `ggml-small` model (`-l ur -tr` for romanised output)
+- **GPT-4o-mini powered note extraction** — structured meeting minutes (key topics discussed) + action item checklist
+- Falls back to local regex extraction automatically if no OpenAI key is configured
+- Timestamped transcript displayed line-by-line in the results dialog
+- Copy minutes, copy to-dos, or copy full transcript — one click each
+- All notes saved to a `_transcript.json` file alongside the video
+
+### ☁️ S3 Sync
+- One-click toggle in the toolbar to enable S3 sync
+- Uploads the current capture immediately on enable, then all future captures automatically
+- Animated spinner during upload, tray notification on success
+
+### 🖥️ System Tray
+- Minimize to tray — SnipTool stays running in the background
+- Trigger any capture mode directly from the tray icon menu
+
+### ⌨️ Global Hotkeys
+
+| Hotkey | Action |
+|--------|--------|
+| `Ctrl+Shift+F` | Fullscreen capture |
+| `Ctrl+Shift+S` | Region capture |
+| `Ctrl+Shift+E` | Text extract (OCR) |
+| `Ctrl+Shift+D` | Smart extract |
+| `Ctrl+Shift+R` | Fullscreen recording |
+| `Ctrl+Shift+T` | Region recording |
+
+---
+
+## 🏗️ Architecture
 
 ```
-Start recording  →  Annotate live  →  Stop  →  Choose format  →  Preview in library
-     ↑                                                                      ↓
-  Hotkey /                                                           Copy / Save /
- Tray menu                                                           Open folder
+SnipTool/
+├── main.py                          # Entry point, tray setup
+├── ui/
+│   ├── main_window.py               # Main window, toolbar, preview, all orchestration
+│   ├── live_annotation_overlay.py   # Fullscreen drawing overlay + floating toolbar
+│   ├── annotation/editor.py         # Post-capture annotation editor
+│   ├── transcription_result_dialog.py  # AI notes result UI
+│   ├── transcription_progress_dialog.py
+│   ├── extract.py                   # OCR extract dialog
+│   └── smart_extract.py             # Smart region + text extraction
+├── capture/
+│   ├── fullscreen.py                # Fullscreen screenshot
+│   ├── region.py                    # Region selection overlay
+│   └── region_select.py             # Region selection for recording
+├── recording/
+│   ├── annotated_recorder.py        # QThread: screen + mic + system audio capture
+│   └── transcription_worker.py      # QThread: Whisper.cpp → GPT-4o-mini notes
+├── storage/
+│   ├── file_store.py                # Local filesystem store + JSON index
+│   └── s3_sync.py                   # S3 upload thread
+├── bin/
+│   ├── ffmpeg.exe                   # Bundled FFmpeg
+│   └── whisper-bin-x64/
+│       └── whisper-cli.exe          # Bundled Whisper.cpp CLI
+├── models/
+│   └── whisper-cpp/
+│       ├── ggml-distil-small.en.bin # English-only model (default)
+│       └── ggml-small.bin           # Multilingual model (optional, ~244MB)
+└── config/
+    └── openai.key                   # OpenAI API key (one line, plain text)
 ```
 
 ---
 
-## Requirements
+## 🚀 Setup
 
-- **OS**: Windows 10 or Windows 11 (64-bit)
-- **Python**: 3.11 or newer
-- **FFmpeg**: Bundled in `bin/ffmpeg.exe` (no separate install needed)
-- **Tesseract OCR**: Bundled in `tesseract/` (no separate install needed)
-- **pywin32** *(optional)*: Recommended for accurate window detection in Window Snip mode
+### Prerequisites
+- Windows 10/11
+- Python 3.11+
+- [FFmpeg](https://ffmpeg.org/download.html) (bundled in `bin/` or on PATH)
 
----
-
-## Installation
-
-### 1. Clone the repository
-
+### 1. Clone
 ```bash
-git clone https://github.com/yourusername/SnipTool.git
+git clone https://github.com/zeeshanibrarali/SnipTool.git
 cd SnipTool
 ```
 
-### 2. Create and activate a virtual environment
-
+### 2. Create virtual environment & install dependencies
 ```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-### 3. Install dependencies
-
-```bash
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 4. Run the application
+### 3. Download Whisper model
+The English-only model is already included. For mixed Urdu/English support, download the multilingual model (~244 MB):
+```
+https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin
+```
+Place it at: `models/whisper-cpp/ggml-small.bin`
 
+SnipTool auto-detects the multilingual model — no config change needed.
+
+### 4. (Optional) Add OpenAI key for AI meeting notes
+Create `config/openai.key` and paste your key on a single line:
+```
+sk-proj-xxxxxxxxxxxxxxxx
+```
+Without this file, SnipTool uses local regex-based extraction as a fallback.
+
+### 5. Run
 ```bash
 python main.py
 ```
 
 ---
 
-## Building a Standalone Executable
+## 📦 Requirements
 
-SnipTool ships with a ready-made PyInstaller spec file.
+```
+PySide6
+opencv-python
+mss
+numpy
+sounddevice
+pytesseract
+Pillow
+scikit-learn
+scipy
+openai          # optional — for GPT-powered meeting notes
+```
 
+Install all at once:
 ```bash
-pip install pyinstaller
-pyinstaller sniptool.spec
+pip install PySide6 opencv-python mss numpy sounddevice pytesseract Pillow scikit-learn scipy openai
 ```
 
-The compiled executable and all bundled assets (FFmpeg, Tesseract, Qt libraries) will be placed in the `dist/` directory. No Python installation is required on the target machine.
+> **Tesseract OCR** must also be installed separately for the Extract features:
+> Download from [UB-Mannheim/tesseract](https://github.com/UB-Mannheim/tesseract/wiki) and place the executable at `tesseract/tesseract.exe` inside the project root, or add it to your system PATH.
 
 ---
 
-## Global Hotkeys
-
-All hotkeys are active system-wide whenever SnipTool is running, even when minimised to the tray.
-
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl+Shift+S` | Region capture |
-| `Ctrl+Shift+F` | Fullscreen capture |
-| `Ctrl+Shift+W` | Window snip |
-| `Ctrl+Shift+E` | Text extract (OCR) |
-| `Ctrl+Shift+D` | Smart extract |
-| `Ctrl+Shift+R` | Fullscreen annotated recording |
-| `Ctrl+Shift+T` | Region annotated recording |
-
-> **Note:** Hotkeys require the `pynput` package. If `pynput` fails to load, all hotkeys are silently disabled — the application remains fully functional through the UI and tray menu.
-
----
-
-## Annotated Recording Workflow
-
-1. Start a recording via the toolbar, the system tray menu, or a hotkey (`Ctrl+Shift+R` for fullscreen · `Ctrl+Shift+T` for a selected region).
-2. A floating annotation toolbar appears at the top of the screen.
-3. Draw, highlight, add shapes or text on the live recording at any time.
-4. Toggle microphone and system audio independently as needed.
-5. Click **Stop** — a format selection dialog appears.
-6. Choose an output format:
-   - **Video only** · **Mic only** · **Video + Mic** · **All formats**
-7. The selected files are saved to the media library and can be previewed, copied, or exported immediately.
-
-> Recordings are automatically stopped after **5 minutes** to prevent runaway file sizes.
-
----
-
-## Project Structure
+## 🎙️ AI Meeting Notes — How It Works
 
 ```
-SnipTool/
-├── main.py                          # Application entry point
-├── requirements.txt                 # Python dependencies
-├── sniptool.spec                    # PyInstaller build configuration
-├── README.md
-│
-├── bin/
-│   └── ffmpeg.exe                   # Bundled FFmpeg binary
-│
-├── tesseract/                       # Bundled Tesseract OCR engine
-│
-├── db/
-│   └── database.py                  # Thread-safe SQLite layer
-│
-├── capture/
-│   ├── region.py                    # Rubber-band region overlay
-│   ├── fullscreen.py                # One-shot fullscreen grab
-│   ├── window_snip.py               # Window highlight + capture
-│   └── region_select.py             # Region selector for annotated recording
-│
-├── recording/
-│   ├── annotated_recorder.py        # Screen + mic + system audio + annotation overlay
-│   ├── screen_recorder.py           # MP4 screen recorder (QThread)
-│   └── audio_recorder.py            # WAV microphone recorder (QThread)
-│
-├── storage/
-│   └── file_store.py                # Media file management & SQLite interface
-│
-├── cloud/                           # (Optional) S3 sync module
-│
-└── ui/
-    ├── style.py                     # QSS stylesheet (dark theme)
-    ├── tray.py                      # System tray icon + context menu
-    ├── hotkeys.py                   # Global hotkey manager (pynput)
-    ├── main_window.py               # Main application window
-    ├── live_annotation_overlay.py   # Full-screen annotation overlay for recording
-    ├── extract.py                   # OCR text extraction dialog
-    ├── smart_extract.py             # Smart region detection + OCR dialog
-    ├── preview_widget.py            # Media preview widget
-    └── annotation/
-        └── editor.py                # Image annotation editor
+Recording stopped
+       │
+       ▼
+Mic audio (WAV) saved permanently
+       │
+       ▼
+Whisper.cpp converts to 16kHz mono → transcribes
+(offline, no internet needed)
+       │
+       ▼
+If OpenAI key present:
+  GPT-4o-mini → Meeting Minutes + Action Items (structured JSON)
+Else:
+  Local regex extraction (fallback)
+       │
+       ▼
+Results dialog:
+  ┌─ Meeting Minutes  (bullet points — key topics discussed)
+  ├─ Action Items     (checkable to-do list)
+  └─ Full Transcript  (timestamped, line by line)
+       │
+       ▼
+Saved to _transcript.json alongside the video file
 ```
 
----
+### Mixed Urdu/English Support
+SnipTool uses `ggml-small.bin` (multilingual) with `-l ur -tr` flags — Whisper recognises Urdu phonemes and outputs everything in Latin/Roman script. Example output:
 
-## Configuration & Storage
-
-| Item | Location |
-|------|----------|
-| SQLite database | `%APPDATA%\SnipTool\sniptool.db` |
-| Captured images | `%APPDATA%\SnipTool\images\` |
-| Recorded videos | `%APPDATA%\SnipTool\videos\` |
-| Recorded audio | `%APPDATA%\SnipTool\audio\` |
-
-All data is stored locally. No telemetry or network requests are made.
+> *"Toh hum pehle is button ko click karenge, phir recording start ho jayegi"*
 
 ---
 
-## Dependencies
+## ☁️ S3 Configuration
 
-All packages are listed in `requirements.txt`. Key dependencies:
+Create `config/s3_config.json`:
+```json
+{
+  "bucket": "your-bucket-name",
+  "region": "us-east-1",
+  "access_key": "AKIA...",
+  "secret_key": "your-secret",
+  "prefix": "sniptool/"
+}
+```
 
-| Package | Purpose |
-|---------|---------|
-| `PySide6` | Qt 6 bindings — UI framework |
-| `opencv-python` | Video frame encoding |
-| `numpy` | Array processing for frame data |
-| `mss` | Fast cross-platform screen capture |
-| `sounddevice` | Microphone and system audio recording |
-| `pynput` | Global hotkey listener |
-| `pytesseract` | OCR interface (requires Tesseract binaries) |
-| `pywin32` *(optional)* | Accurate window enumeration on Windows |
-| `moviepy` *(optional)* | Fallback video/audio muxing if FFmpeg is unavailable |
-
----
-
-## Notes & Limitations
-
-- Screen recordings are written to a temporary file during capture, then saved to the SQLite database on stop. The temporary file is deleted automatically.
-- Recordings are hard-limited to **5 minutes** per session.
-- FFmpeg and Tesseract binaries are bundled in the repository; no external installation is required.
-- System audio capture behaviour depends on the Windows audio driver. A loopback-capable device (e.g. WASAPI loopback) must be available.
-- The annotation overlay toolbar is excluded from screen capture via a window exclusion flag — it will not appear in recordings or screenshots.
-- `pywin32` is optional but strongly recommended for the Window Snip feature to correctly enumerate and highlight windows.
+Then toggle **☁ S3 Sync** in the toolbar. All future captures upload automatically.
 
 ---
 
-## License
+## 📸 Screenshots
 
-This project is **proprietary** and intended for internal and client use only. Redistribution, modification, or sublicensing without explicit written permission from the development team is prohibited.
+> *(Add screenshots here)*
 
-Contact the development team for licensing inquiries.
+| Main Window | Live Recording Overlay | AI Notes Dialog |
+|-------------|----------------------|-----------------|
+| ![main]()   | ![recording]()       | ![notes]()      |
 
 ---
 
-## Acknowledgements
+## 🗺️ Roadmap
 
-- [FFmpeg](https://ffmpeg.org/) — Video and audio processing
-- [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) — Optical character recognition
-- [PySide6 / Qt](https://doc.qt.io/qtforpython/) — Cross-platform GUI framework
-- [mss](https://python-mss.readthedocs.io/) — Fast screen capture
-- [pynput](https://pynput.readthedocs.io/) — Global input monitoring
+- [ ] Multi-monitor support
+- [ ] GIF export from recordings
+- [ ] Speaker diarization (who said what)
+- [ ] Searchable capture history sidebar
+- [ ] Windows installer (NSIS / PyInstaller)
+- [ ] Hindi/Arabic model presets
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repo
+2. Create a branch: `git checkout -b feature/your-feature`
+3. Commit: `git commit -m 'feat: your feature'`
+4. Push and open a PR
+
+---
+
+## 📄 License
+
+MIT License — see [LICENSE](LICENSE)
+
+---
+
+## 👤 Author
+
+**Zeeshan Ibrar** — Python Developer
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/zeeshan-ibrar-6a3913256/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-1a1a2e?style=flat-square)](https://zinov.pythonanywhere.com)
+[![Email](https://img.shields.io/badge/Email-Contact-EA4335?style=flat-square&logo=gmail)](mailto:inboxtozeeshanibrar@gmail.com)
+
+---
+
+<div align="center">
+  <sub>PySide6 · Whisper.cpp · GPT-4o-mini · FFmpeg · Tesseract OCR · OpenCV · AWS S3</sub>
+</div>
