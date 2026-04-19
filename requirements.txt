@@ -1,0 +1,46 @@
+PySide6==6.7.2
+
+# Screenshot & image processing
+mss==9.0.1
+Pillow==10.4.0
+numpy==1.26.4
+
+# Video recording
+opencv-python==4.10.0.84
+
+# Audio recording
+sounddevice==0.4.7
+
+# Video + audio muxing
+moviepy==1.0.3
+
+
+# ── OCR text extraction ───────────────────────────────────────────────────────
+pytesseract>=0.3.10
+Pillow>=10.0.0          # PIL.Image — required by pytesseract for image conversion
+easyocr>=1.7.0
+
+# Smart Extract: improved clustering and spatial search
+scikit-learn>=1.3.0      # DBSCAN clustering for region merging
+scipy>=1.11.0            # KDTree for fast text-to-image association
+
+# Global hotkeys
+pynput==1.7.7
+keyboard==0.13.5  # optional fallback (requires admin)
+
+# Windows-specific APIs (window capture)
+pywin32==306
+dxcam>=0.0.6
+
+# Packaging
+pyinstaller==6.9.0
+boto3>=1.34.0
+
+# AI Transcription (speech‑to‑text)
+faster-whisper-cpu==1.1.1
+vosk>=0.3.45
+soundfile>=0.12.1
+
+# Video processing
+ffmpeg-python>=0.2.0
+tqdm>=4.66.0
